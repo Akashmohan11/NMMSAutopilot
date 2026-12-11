@@ -40,6 +40,34 @@
   </div>
 </section>
 
+<section class="panel">
+  <h2>School-wise Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>School Name</th>
+        <th>Ready</th>
+        <th>Submitted</th>
+        <th>Pending</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody id="school-summary-body">
+      {% for sch in counts.schools %}
+        <tr>
+          <td>{{ sch.school_name }}</td>
+          <td>{{ sch.ready }}</td>
+          <td>{{ sch.submitted }}</td>
+          <td>{{ sch.pending }}</td>
+          <td>{{ sch.total }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">No school records yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
 {% include "dashboard/_pipeline.html" %}
 
 <section class="panel">
@@ -121,6 +149,21 @@
           var el = document.getElementById("elig-" + k);
           if (el) el.textContent = c.eligibility[k];
         });
+
+        var schoolBody = document.getElementById("school-summary-body");
+        if (schoolBody && Array.isArray(c.schools)) {
+          if (c.schools.length === 0) {
+            schoolBody.innerHTML = '<tr><td colspan="5">No school records yet.</td></tr>';
+          } else {
+            schoolBody.innerHTML = c.schools.map(function (sch) {
+              return "<tr><td>" + String(sch.school_name).replace(/</g, "&lt;") + "</td>" +
+                "<td>" + sch.ready + "</td>" +
+                "<td>" + sch.submitted + "</td>" +
+                "<td>" + sch.pending + "</td>" +
+                "<td>" + sch.total + "</td></tr>";
+            }).join("");
+          }
+        }
 
         var cr = data.current_run;
         var stateEl = document.getElementById("cr-state");

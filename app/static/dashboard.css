@@ -216,3 +216,105 @@ th {
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1rem;
 }
+
+@font-face {
+  font-family: "Noto Sans Kannada";
+  src: url("/static/fonts/NotoSansKannada-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.kannada-text {
+  font-family: "Noto Sans Kannada", "Nirmala UI", sans-serif;
+  line-height: 1.5;
+}
+
+.sim-banner {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+  padding: 0.65rem 1rem;
+  border-radius: 5px;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.sms-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.lang-toggle {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.btn-active {
+  background: #0f294a;
+}
+
+.phone-frame {
+  max-width: 460px;
+  margin: 0 auto;
+  border: 10px solid #1e293b;
+  border-radius: 26px;
+  background: #e2e8f0;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+.phone-notch {
+  background: #1e293b;
+  color: #f8fafc;
+  text-align: center;
+  padding: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.phone-screen {
+  background: #f1f5f9;
+  padding: 0.9rem;
+  max-height: 540px;
+  overflow-y: auto;
+}
+
+.chat-bubble-wrap {
+  margin-bottom: 0.85rem;
+}
+
+.chat-meta {
+  font-size: 0.76rem;
+  color: #475569;
+  margin-bottom: 0.25rem;
+}
+
+.chat-bubble {
+  background: #dcfce7;
+  color: #14532d;
+  border: 1px solid #86efac;
+  border-radius: 14px 14px 14px 4px;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.9rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.chat-footer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.empty-chat {
+  text-align: center;
+  color: #64748b;
+  padding: 2rem 1rem;
+}

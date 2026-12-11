@@ -1,0 +1,59 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Simulated SMS Log — NMMS Autopilot{% endblock %}
+{% block content %}
+
+<section class="panel">
+  <div class="sim-banner">
+    <strong>SIMULATION - no real SMS sent</strong>
+  </div>
+
+  <div class="sms-header-row">
+    <h2>Parent SMS Preview</h2>
+    <div class="lang-toggle" role="group" aria-label="Language toggle">
+      <button type="button" class="btn {% if selected_lang == 'en' %}btn-active{% else %}btn-secondary{% endif %}" id="btn-lang-en" onclick="setSmsLang('en')">EN</button>
+      <button type="button" class="btn {% if selected_lang == 'kn' %}btn-active{% else %}btn-secondary{% endif %}" id="btn-lang-kn" onclick="setSmsLang('kn')">KN (ಕನ್ನಡ)</button>
+    </div>
+  </div>
+
+  <div class="phone-frame">
+    <div class="phone-notch">Messages • NMMS Autopilot</div>
+    <div class="phone-screen" id="sms-chat-list">
+      {% for msg in messages %}
+        <div class="chat-bubble-wrap" data-lang="{{ msg.language }}" {% if msg.language != selected_lang %}style="display:none;"{% endif %}>
+          <div class="chat-meta">
+            <strong>{{ msg.student_name }}</strong> ({{ msg.sats_id }}) • {{ msg.mobile }}
+          </div>
+          <div class="chat-bubble {% if msg.language == 'kn' %}kannada-text{% endif %}">
+            {{ msg.message }}
+          </div>
+          <div class="chat-footer">
+            <span class="badge badge-CHECKED">{{ msg.stage }}</span>
+            <span>{{ msg.language|upper }}</span>
+            <span>{{ msg.created_at }}</span>
+          </div>
+        </div>
+      {% else %}
+        <p class="empty-chat">No simulated SMS messages logged yet. Run step 4 on the dashboard to generate messages.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+  function setSmsLang(lang) {
+    var items = document.querySelectorAll("#sms-chat-list .chat-bubble-wrap");
+    items.forEach(function (el) {
+      el.style.display = el.getAttribute("data-lang") === lang ? "block" : "none";
+    });
+    var enBtn = document.getElementById("btn-lang-en");
+    var knBtn = document.getElementById("btn-lang-kn");
+    if (lang === "en") {
+      enBtn.className = "btn btn-active";
+      knBtn.className = "btn btn-secondary";
+    } else {
+      knBtn.className = "btn btn-active";
+      enBtn.className = "btn btn-secondary";
+    }
+  }
+</script>
+{% endblock %}

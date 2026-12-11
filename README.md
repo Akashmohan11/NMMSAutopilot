@@ -49,4 +49,23 @@ python -m tools.measure_bot
 python -m unittest discover -s tests -v
 ```
 
+## Synthetic Data & Pipeline Modules
+
+Generate synthetic records, SATS master data, placeholder photos/signatures, and `data/ground_truth.csv`:
+
+```bash
+python -m tools.generate_synthetic_data --seed 42 --records 100 --errors 10
+```
+
+Run the pipeline steps from the dashboard (`http://127.0.0.1:5000/dashboard`) or directly via Python:
+
+```bash
+python -c "from modules.intake import import_class_list; print(import_class_list('data/class_list.csv'))"
+python -c "from modules.eligibility import run_checks; print(run_checks())"
+python -c "from modules.images import process_all; print(process_all())"
+python -c "from modules.sms import generate_messages; print(generate_messages('ELIGIBLE_NOT_APPLIED'))"
+```
+
+Simulated SMS messages (with EN/KN toggle) can be viewed in the phone-style chat view at `http://127.0.0.1:5000/sms`. For offline Kannada font rendering on non-Windows systems, place `NotoSansKannada-Regular.ttf` in `app/static/fonts/NotoSansKannada-Regular.ttf`.
+
 See [RUN_AND_TEST.md](RUN_AND_TEST.md) for the full step-by-step run and test guide (kept up to date whenever files change), and [SPEC.md](SPEC.md) for the teammate contract, dashboard architecture, database schema, CSV columns, and module signatures.

@@ -5,6 +5,7 @@ Run ``python -m app.db init`` to create or verify ``data/autopilot.db``.
 """
 
 from contextlib import contextmanager
+import csv
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
@@ -474,8 +475,52 @@ def get_current_run_status(db_path: Path | None = None) -> dict:
     }
 
 
+def get_school_map(sats_master_path: Path | None = None) -> dict[str, str]:
+    """Map sats_id -> school_name from data/sats_master.csv."""
+    master_path = Path(sats_master_path) if sats_master_path else config.SATS_MASTER_CSV
+    if not master_path.is_file():
+        return {}
+    mapping: dict[str, str] = {}
+    with master_path.open("r", encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            sid = (row.get("sats_id") or "").strip()
+            school = (row.get("school_name") or "").strip()
+            if sid:
+                mapping[sid] = school or "Unknown School"
+    return mapping
+
+
+def get_school_summary(
+    db_path: Path | None = None, sats_master_path: Path | None = None
+) -> list[dict]:
+    """Return school-wise Ready / Submitted / Pending counts derived from sats_master.csv."""
+    school_map = get_school_map(sats_master_path=sats_master_path)
+    by_school: dict[str, dict] = {}
+    for student in list_students(db_path=db_path):
+        school = school_map.get(student["sats_id"], "Unknown School")
+        entry = by_school.setdefault(
+            school,
+            {
+                "school_name": school,
+                "ready": 0,
+                "submitted": 0,
+                "pending": 0,
+                "total": 0,
+            },
+        )
+        entry["total"] += 1
+        st = student["status"]
+        if st == STATUS_READY:
+            entry["ready"] += 1
+        elif st == STATUS_SUBMITTED:
+            entry["submitted"] += 1
+        else:
+            entry["pending"] += 1
+    return sorted(by_school.values(), key=lambda item: item["school_name"])
+
+
 def get_summary_counts(db_path: Path | None = None) -> dict:
-    """Return counts by student status, eligibility_result, and import_errors."""
+    """Return counts by student status, eligibility_result, import_errors, and schools."""
     students = list_students(db_path=db_path)
     status_counts = {st: 0 for st in VALID_STATUSES}
     elig_counts = {
@@ -501,6 +546,7 @@ def get_summary_counts(db_path: Path | None = None) -> dict:
         "status": status_counts,
         "eligibility": elig_counts,
         "import_errors": err_count,
+        "schools": get_school_summary(db_path=db_path),
     }
 
 

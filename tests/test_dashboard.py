@@ -114,7 +114,7 @@ class DashboardTestCase(unittest.TestCase):
             self.assertEqual(resp.status_code, 200, f"Failed on {route}")
             self.assertIn(expected_text, resp.data, f"Missing content on {route}")
 
-    def test_pipeline_stubs_show_not_built_yet(self):
+    def test_pipeline_routes_execute(self):
         for route, form_data in (
             ("/pipeline/intake", {}),
             ("/pipeline/eligibility", {}),
@@ -123,7 +123,7 @@ class DashboardTestCase(unittest.TestCase):
         ):
             resp = self.client.post(route, data=form_data, follow_redirects=True)
             self.assertEqual(resp.status_code, 200)
-            self.assertIn(b"This step is not built yet", resp.data)
+            self.assertNotIn(b"This step is not built yet", resp.data)
 
 
 if __name__ == "__main__":

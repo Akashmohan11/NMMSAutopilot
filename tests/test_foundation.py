@@ -213,7 +213,7 @@ class FoundationTestCase(unittest.TestCase):
         list_after_reset = self.client.get("/applications")
         self.assertIn(b"Total submitted: <strong>0</strong>", list_after_reset.data)
 
-    def test_main_app_and_stubs(self):
+    def test_main_app_and_pipeline_contracts(self):
         main_app = create_app(db_path=self.test_db)
         main_app.config["TESTING"] = True
         client = main_app.test_client()
@@ -226,16 +226,20 @@ class FoundationTestCase(unittest.TestCase):
         self.assertEqual(health_resp.status_code, 200)
         self.assertEqual(health_resp.get_json()["status"], "ok")
 
-        with self.assertRaises(NotImplementedError):
-            intake.import_class_list(config.CLASS_LIST_CSV)
-        with self.assertRaises(NotImplementedError):
-            eligibility.run_checks()
-        with self.assertRaises(NotImplementedError):
-            images.process_student("108000001")
-        with self.assertRaises(NotImplementedError):
-            images.process_all()
-        with self.assertRaises(NotImplementedError):
-            sms.generate_messages("SUBMITTED")
+        intake_res = intake.import_class_list(config.CLASS_LIST_CSV, db_path=self.test_db)
+        self.assertIsInstance(intake_res, dict)
+        self.assertIn("imported", intake_res)
+
+        elig_res = eligibility.run_checks(db_path=self.test_db)
+        self.assertIsInstance(elig_res, dict)
+        self.assertIn("READY", elig_res)
+
+        self.assertIsInstance(images.process_student("108000001", db_path=self.test_db), bool)
+        img_res = images.process_all(db_path=self.test_db)
+        self.assertIsInstance(img_res, dict)
+
+        sms_count = sms.generate_messages("SUBMITTED", db_path=self.test_db)
+        self.assertIsInstance(sms_count, int)
 
 
 if __name__ == "__main__":

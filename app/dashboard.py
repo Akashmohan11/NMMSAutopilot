@@ -180,3 +180,30 @@ def run_detail(run_id: str):
         enriched.append(entry)
 
     return render_template("dashboard/run_detail.html", run_id=run_id, logs=enriched)
+
+
+@dashboard_bp.route("/sms")
+def sms_view():
+    """Phone-style chat-bubble view of simulated SMS notifications."""
+    path = _db_path()
+    lang = request.args.get("lang", "en").strip().lower()
+    if lang not in ("en", "kn"):
+        lang = "en"
+
+    students_by_id = {
+        s["sats_id"]: s for s in db.list_students(db_path=path)
+    }
+    all_sms = db.list_sms(db_path=path)
+    enriched = []
+    for row in all_sms:
+        entry = dict(row)
+        stu = students_by_id.get(entry["sats_id"], {})
+        entry["student_name"] = stu.get("student_name") or entry["sats_id"]
+        entry["mobile"] = stu.get("mobile") or "-"
+        enriched.append(entry)
+
+    return render_template(
+        "dashboard/sms.html",
+        messages=enriched,
+        selected_lang=lang,
+    )
