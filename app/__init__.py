@@ -16,6 +16,10 @@ def create_app(db_path: Path | None = None) -> Flask:
     app.config["DB_PATH"] = Path(db_path) if db_path else config.DB_PATH
 
     from app.routes import bp
+    from app.dashboard import dashboard_bp
+    from app.pipeline import pipeline_bp
 
     app.register_blueprint(bp)
+    app.register_blueprint(dashboard_bp)
+    app.register_blueprint(pipeline_bp)
     return app

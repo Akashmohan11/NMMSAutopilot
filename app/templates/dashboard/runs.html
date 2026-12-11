@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Bot Runs — NMMS Autopilot{% endblock %}
+{% block content %}
+
+<section class="panel">
+  <h2>Bot Runs ({{ runs|length }})</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Run ID</th>
+        <th>Mode</th>
+        <th>State</th>
+        <th>Submitted</th>
+        <th>First Try</th>
+        <th>Retry</th>
+        <th>Needs Review</th>
+        <th>Skipped</th>
+        <th>Dry Run OK</th>
+        <th>HM Edits</th>
+        <th>Started At</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in runs %}
+        <tr>
+          <td><a href="{{ url_for('dashboard.run_detail', run_id=r.run_id) }}">{{ r.run_id }}</a></td>
+          <td>{{ r.mode or '-' }}</td>
+          <td>{{ r.state }}</td>
+          <td>{{ r.submitted }}</td>
+          <td>{{ r.first_try_ok }}</td>
+          <td>{{ r.retry_ok }}</td>
+          <td>{{ r.needs_review }}</td>
+          <td>{{ r.skipped }}</td>
+          <td>{{ r.dry_run_ok }}</td>
+          <td>{{ r.headmaster_edited }}</td>
+          <td>{{ r.started_at }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="11">No bot runs recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

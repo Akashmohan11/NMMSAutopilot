@@ -51,3 +51,7 @@ bot_defaults:
   bank_account_no: "DEMO00001234"
   bank_ifsc: "SBIN0000001"
   postal_address: "Demo Ward, Malleshwaram, Bengaluru"
+
+bot:
+  slow_mo_ms: 400
+  highlight_ms: 900

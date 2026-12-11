@@ -12,20 +12,30 @@ Every module (`intake`, `eligibility`, `images`, `sms`, `bot`) only reads and wr
 
 ---
 
-## 2. Project Layout
+## 2. Project Layout & Dashboard Files
 
 ```text
 nmms-autopilot/
   SPEC.md, README.md, requirements.txt, settings.yaml
-  run_app.py              # Main console (port 5000)
+  run_app.py              # Main console & dashboard (port 5000)
   run_portal.py           # Mock KSEAB portal (port 5001)
-  app/                    # __init__.py, config.py, db.py, routes.py, templates/, static/
+  app/
+    __init__.py, config.py, db.py, routes.py
+    dashboard.py          # Dashboard routes + /api/summary JSON endpoint
+    pipeline.py           # Pipeline panel POST routes calling modules/* and bot/bot.py
+    templates/index.html
+    templates/dashboard/  # base.html, index.html, _pipeline.html, student_detail.html,
+                          # needs_review.html, import_errors.html, runs.html, run_detail.html
+    static/               # style.css, dashboard.css
   modules/                # intake.py, eligibility.py, images.py, sms.py (teammate-owned)
-  bot/                    # bot.py (Playwright automation, built next)
+  bot/                    # bot.py, field_map.py
   portal/                 # Mock portal Flask app, fields.py, db.py, routes.py, portal.db
-  data/                   # class_list.csv, sats_master.csv, photos/, signatures/, processed/, autopilot.db
-  tests/                  # unittest suite
+  tools/                  # seed_demo.py, measure_bot.py
+  data/                   # class_list.csv, sats_master.csv, photos/, signatures/, processed/, bot_screenshots/, autopilot.db
+  tests/                  # unittest suite (test_foundation.py, test_bot.py, test_dashboard.py)
 ```
+
+**Dashboard ownership:** All dashboard routes live in `app/dashboard.py`, pipeline glue routes in `app/pipeline.py`, dashboard templates in `app/templates/dashboard/` (pipeline partial at `app/templates/dashboard/_pipeline.html`), and dashboard CSS in `app/static/dashboard.css`. `app/routes.py` only holds `/` and `/health`.
 
 ---
 
@@ -55,7 +65,9 @@ Initialize with `python -m app.db init`.
 - **`sms_log`**: `id`, `sats_id`, `language` (`en`/`kn`), `stage`, `message`, `created_at`
 - **`run_log`**: `id`, `run_id`, `sats_id`, `step`, `outcome`, `detail`, `created_at`
 
-Helper functions in `app/db.py`: `init_db`, `upsert_student`, `get_student`, `list_students`, `update_student`, `refresh_ready`, `add_import_error`, `add_sms`, `add_run_log`, `students_by_status`.
+Helper functions in `app/db.py`:
+- Writes/core: `init_db`, `upsert_student`, `get_student`, `list_students`, `update_student`, `refresh_ready`, `add_import_error`, `add_sms`, `add_run_log`, `students_by_status`
+- Dashboard reads: `list_import_errors`, `list_sms`, `list_run_logs`, `list_runs`, `get_current_run_status`, `get_summary_counts`
 
 ---
 
@@ -69,7 +81,17 @@ Helper functions in `app/db.py`: `init_db`, `upsert_student`, `get_student`, `li
 
 ---
 
-## 6. Module & Bot Stub Signatures
+## 6. Settings Keys (`settings.yaml`)
+
+- `eligibility`: `max_income`, `min_class7_percent`, `min_class7_percent_sc_st`, `allowed_school_types`, `excluded_school_types`, `required_class`
+- `images`: `format`, `photo.min_kb`, `photo.max_kb`, `signature.min_kb`, `signature.max_kb`
+- `portal`: `base_url`, `udise_code`, `password`, `otp`
+- `bot_defaults`: demo fallback values for school fields 12–31 without columns in `students`
+- `bot`: `slow_mo_ms` (default `400`), `highlight_ms` (default `900`)
+
+---
+
+## 7. Module & Bot Signatures
 
 - `modules/intake.py`: `import_class_list(csv_path) -> dict` (`{"imported": int, "errors": int}`)
 - `modules/eligibility.py`: `run_checks() -> dict` (`{"READY": int, "DETAILS_MISSING": int, "NOT_ELIGIBLE": int}`)
@@ -77,15 +99,25 @@ Helper functions in `app/db.py`: `init_db`, `upsert_student`, `get_student`, `li
 - `modules/sms.py`: `generate_messages(stage) -> int`
   - Stages: `ELIGIBLE_NOT_APPLIED`, `DOCUMENT_MISSING`, `SUBMITTED`, `ADMIT_CARD_READY`, `EXAM_REMINDER`
   - Languages: `en`, `kn`
-- `bot/bot.py`: `run_bot(dry_run=False, page=None, limit=None) -> dict` *(Never read, type, or auto-fill the password or OTP; a human headmaster logs in and enters the OTP when `page` is `None`.)*
+- `bot/bot.py`: `run_bot(dry_run=False, page=None, limit=None, headless=False, db_path=None, mode="page", fast=False) -> dict`
+  - Modes: `"page"` (default: highlights filled fields, shows page banner, waits for headmaster to click Next/Submit, logs `HEADMASTER_EDITED` on manual changes) or `"auto"` (submits automatically).
+  - Never reads, types, or stores the password or OTP.
 
 ---
 
-## 7. Running Both Servers
+## 8. Main App Routes (Port 5000)
+
+- `/` and `/health` (`app/routes.py`)
+- Dashboard (`app/dashboard.py`): `/dashboard`, `/api/summary`, `/student/<sats_id>`, `/processed-file/<filename>`, `/needs-review`, `/import-errors`, `/runs`, `/runs/<run_id>`
+- Pipeline (`app/pipeline.py`): `POST /pipeline/intake`, `POST /pipeline/eligibility`, `POST /pipeline/images`, `POST /pipeline/sms`, `POST /pipeline/bot`
+
+---
+
+## 9. Running Both Servers
 
 ```bash
 python -m app.db init    # Create data/autopilot.db
-python run_app.py        # Main app on http://127.0.0.1:5000
+python run_app.py        # Main app + dashboard on http://127.0.0.1:5000
 python run_portal.py     # Mock KSEAB portal on http://127.0.0.1:5001
 ```
 

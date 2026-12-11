@@ -1,0 +1,28 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Import Errors — NMMS Autopilot{% endblock %}
+{% block content %}
+
+<section class="panel">
+  <h2>CSV Import Errors ({{ errors|length }})</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Row #</th>
+        <th>SATS ID</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for err in errors %}
+        <tr>
+          <td>{{ err.row_number }}</td>
+          <td>{{ err.sats_id or '-' }}</td>
+          <td>{{ err.reason }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3">No import errors recorded.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

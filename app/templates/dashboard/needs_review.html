@@ -1,0 +1,32 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Needs Review — NMMS Autopilot{% endblock %}
+{% block content %}
+
+<section class="panel">
+  <h2>Headmaster To-Do: Needs Review &amp; Not Eligible ({{ items|length }})</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>SATS ID</th>
+        <th>Student Name</th>
+        <th>Status</th>
+        <th>Eligibility</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+        <tr>
+          <td><a href="{{ url_for('dashboard.student_detail', sats_id=item.student.sats_id) }}">{{ item.student.sats_id }}</a></td>
+          <td>{{ item.student.student_name }}</td>
+          <td><span class="badge badge-{{ item.student.status }}">{{ item.student.status }}</span></td>
+          <td>{{ item.student.eligibility_result or '-' }}</td>
+          <td>{{ item.reason }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">No students currently require review.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

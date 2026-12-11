@@ -31,7 +31,7 @@
       {% for f in entry_fields %}
         <tr>
           <th style="width: 45%;">Sl. No. {{ f.sl_no }} — {{ f.label }}</th>
-          <td>{{ record.form_data.get(f.name, '') }}</td>
+          <td id="print_val_{{ f.name }}">{{ record.form_data.get(f.name, '') }}</td>
         </tr>
       {% endfor %}
     </tbody>

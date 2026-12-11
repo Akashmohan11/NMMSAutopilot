@@ -1,0 +1,79 @@
+<section class="panel" id="pipeline-panel">
+  <h2>Pipeline Steps</h2>
+
+  <div class="pipeline-step">
+    <form method="post" action="{{ url_for('pipeline.run_intake') }}" enctype="multipart/form-data">
+      <div class="pipeline-row">
+        <div>
+          <strong>1. Import Class List</strong>
+          <span style="font-size: 0.85rem; color: #475569;">(default: <code>data/class_list.csv</code>)</span>
+          <input type="file" name="csv_file" accept=".csv" style="margin-left: 0.5rem;">
+        </div>
+        <button type="submit" class="btn">Import Class List</button>
+      </div>
+    </form>
+    <div class="pipeline-result" id="res-intake">Last result: {{ last_results.intake }}</div>
+  </div>
+
+  <div class="pipeline-step">
+    <form method="post" action="{{ url_for('pipeline.run_eligibility') }}">
+      <div class="pipeline-row">
+        <div><strong>2. Run Eligibility Check</strong></div>
+        <button type="submit" class="btn">Run Eligibility Check</button>
+      </div>
+    </form>
+    <div class="pipeline-result" id="res-eligibility">Last result: {{ last_results.eligibility }}</div>
+  </div>
+
+  <div class="pipeline-step">
+    <form method="post" action="{{ url_for('pipeline.run_images') }}">
+      <div class="pipeline-row">
+        <div><strong>3. Process Photos and Signatures</strong></div>
+        <button type="submit" class="btn">Process Photos &amp; Signatures</button>
+      </div>
+    </form>
+    <div class="pipeline-result" id="res-images">Last result: {{ last_results.images }}</div>
+  </div>
+
+  <div class="pipeline-step">
+    <form method="post" action="{{ url_for('pipeline.run_sms') }}">
+      <div class="pipeline-row">
+        <div>
+          <strong>4. Generate SMS Messages</strong>
+          <label for="sms_stage" style="margin-left: 0.5rem; font-size: 0.85rem;">Stage:</label>
+          <select id="sms_stage" name="stage">
+            {% for stage in sms_stages %}
+              <option value="{{ stage }}">{{ stage }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn">Generate SMS Messages</button>
+      </div>
+    </form>
+    <div class="pipeline-result" id="res-sms">Last result: {{ last_results.sms }}</div>
+  </div>
+
+  <div class="pipeline-step">
+    <form method="post" action="{{ url_for('pipeline.start_bot') }}">
+      <div class="pipeline-row">
+        <div>
+          <strong>5. Start Bot (Mock Portal)</strong>
+          <label for="bot_mode" style="margin-left: 0.5rem; font-size: 0.85rem;">Mode:</label>
+          <select id="bot_mode" name="mode">
+            <option value="page" selected>page (headmaster clicks Next)</option>
+            <option value="auto">auto (fills &amp; submits automatically)</option>
+          </select>
+          <label style="margin-left: 0.75rem; font-size: 0.85rem;">
+            <input type="checkbox" name="dry_run" value="1"> Dry run
+          </label>
+        </div>
+        <button type="submit" class="btn" {% if bot_process.running %}disabled{% endif %}>
+          {% if bot_process.running %}Bot Running...{% else %}Start Bot{% endif %}
+        </button>
+      </div>
+    </form>
+    <div class="pipeline-result" id="res-bot">
+      Status: <span id="bot-proc-status">{{ last_results.bot }}</span>
+    </div>
+  </div>
+</section>

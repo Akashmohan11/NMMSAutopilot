@@ -1,0 +1,113 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Student {{ student.sats_id }} — NMMS Autopilot{% endblock %}
+{% block content %}
+
+<section class="panel">
+  <h2>Student Profile: {{ student.student_name }} ({{ student.sats_id }})</h2>
+  <p>
+    <strong>Status:</strong> <span class="badge badge-{{ student.status }}">{{ student.status }}</span>
+    &nbsp;|&nbsp;
+    <strong>Eligibility:</strong> {{ student.eligibility_result or '-' }}
+  </p>
+
+  {% if student.status == 'NEEDS_REVIEW' or student.eligibility_result == 'NOT_ELIGIBLE' %}
+    <div class="alert-box">
+      <strong>Action / Reason:</strong> {{ review_reason or 'Review required' }}
+    </div>
+  {% endif %}
+
+  <div class="grid-2">
+    <div>
+      <table>
+        <tbody>
+          <tr><th>SATS ID</th><td>{{ student.sats_id }}</td></tr>
+          <tr><th>Name</th><td>{{ student.student_name }}</td></tr>
+          <tr><th>Gender</th><td>{{ student.gender }}</td></tr>
+          <tr><th>DOB</th><td>{{ student.dob }}</td></tr>
+          <tr><th>Category</th><td>{{ student.category }}</td></tr>
+          <tr><th>Parent Name</th><td>{{ student.parent_name }}</td></tr>
+          <tr><th>Mobile</th><td>{{ student.mobile }}</td></tr>
+          <tr><th>Annual Income</th><td>{{ student.annual_income }}</td></tr>
+          <tr><th>Class 7 %</th><td>{{ student.class7_percent }}</td></tr>
+          <tr><th>School Type</th><td>{{ student.school_type }}</td></tr>
+          <tr><th>Photo File / OK</th><td>{{ student.photo_file }} ({{ 'Yes' if student.photo_ok else 'No' }})</td></tr>
+          <tr><th>Signature File / OK</th><td>{{ student.signature_file }} ({{ 'Yes' if student.signature_ok else 'No' }})</td></tr>
+          <tr><th>Eligibility Reason</th><td>{{ student.eligibility_reason or '-' }}</td></tr>
+          <tr><th>Updated At</th><td>{{ student.updated_at }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <h3>Processed Images</h3>
+      <p><strong>Photo:</strong></p>
+      {% if has_photo %}
+        <img class="thumb" src="{{ url_for('dashboard.processed_file', filename=student.photo_file) }}" alt="Student Photo">
+      {% else %}
+        <p>No processed photo found in <code>data/processed/</code>.</p>
+      {% endif %}
+
+      <p style="margin-top: 1rem;"><strong>Signature:</strong></p>
+      {% if has_sig %}
+        <img class="thumb" src="{{ url_for('dashboard.processed_file', filename=student.signature_file) }}" alt="Student Signature">
+      {% else %}
+        <p>No processed signature found in <code>data/processed/</code>.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Run Log History</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Run ID</th>
+        <th>Step</th>
+        <th>Outcome</th>
+        <th>Detail</th>
+        <th>Timestamp</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in run_logs %}
+        <tr>
+          <td><a href="{{ url_for('dashboard.run_detail', run_id=log.run_id) }}">{{ log.run_id }}</a></td>
+          <td>{{ log.step }}</td>
+          <td>{{ log.outcome }}</td>
+          <td>{{ log.detail }}</td>
+          <td>{{ log.created_at }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5">No run log entries for this student yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>SMS Log</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Language</th>
+        <th>Stage</th>
+        <th>Message</th>
+        <th>Timestamp</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for msg in sms_logs %}
+        <tr>
+          <td>{{ msg.language }}</td>
+          <td>{{ msg.stage }}</td>
+          <td>{{ msg.message }}</td>
+          <td>{{ msg.created_at }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4">No simulated SMS messages logged for this student.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

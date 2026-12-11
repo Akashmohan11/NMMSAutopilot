@@ -14,16 +14,33 @@ python -m venv .venv
 # source .venv/bin/activate
 
 pip install -r requirements.txt
+playwright install chromium
 python -m app.db init
 ```
 
-## Running
+## Running Both Servers
 
 Start each server in its own terminal:
 
 ```bash
-python run_app.py      # Main console at http://127.0.0.1:5000
+python run_app.py      # Main console & dashboard at http://127.0.0.1:5000/dashboard
 python run_portal.py   # Mock portal at http://127.0.0.1:5001
+```
+
+## Running the Bot Standalone (with Seeded Demo Data)
+
+```bash
+python -m tools.seed_demo
+# Reset mock portal DB between runs: http://localhost:5001/portal/reset
+
+# Default interactive page mode (waits for headmaster to click VIEW / Submit):
+python -m bot.bot --mode page
+
+# Automatic mode (clicks VIEW and Submit automatically):
+python -m bot.bot --mode auto
+
+# Optional flags: --dry-run, --limit N, --fast, --headless
+python -m tools.measure_bot
 ```
 
 ## Testing
@@ -32,4 +49,4 @@ python run_portal.py   # Mock portal at http://127.0.0.1:5001
 python -m unittest discover -s tests -v
 ```
 
-See [SPEC.md](SPEC.md) for the full teammate contract, database schema, CSV columns, and stub signatures.
+See [RUN_AND_TEST.md](RUN_AND_TEST.md) for the full step-by-step run and test guide (kept up to date whenever files change), and [SPEC.md](SPEC.md) for the teammate contract, dashboard architecture, database schema, CSV columns, and module signatures.

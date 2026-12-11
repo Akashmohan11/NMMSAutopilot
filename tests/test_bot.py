@@ -73,7 +73,13 @@ class BotEndToEndTestCase(unittest.TestCase):
 
                 with patch("bot.bot.config.load_settings", return_value=self.test_settings):
                     # First run: 4 matching students submitted, 108000004 flagged NEEDS_REVIEW
-                    result = run_bot(dry_run=False, page=page, db_path=self.test_db)
+                    result = run_bot(
+                        dry_run=False,
+                        page=page,
+                        db_path=self.test_db,
+                        mode="auto",
+                        fast=True,
+                    )
                     self.assertEqual(result["submitted"], 4)
                     self.assertEqual(result["needs_review"], 1)
                     self.assertEqual(result["skipped"], 0)
@@ -96,7 +102,13 @@ class BotEndToEndTestCase(unittest.TestCase):
                     self.assertEqual(stats["first_try_ok"], 4)
 
                     # Second run: must skip the 4 SUBMITTED rows and submit nothing new
-                    rerun = run_bot(dry_run=False, page=page, db_path=self.test_db)
+                    rerun = run_bot(
+                        dry_run=False,
+                        page=page,
+                        db_path=self.test_db,
+                        mode="auto",
+                        fast=True,
+                    )
                     self.assertEqual(rerun["submitted"], 0)
                     self.assertEqual(rerun["needs_review"], 0)
                     self.assertEqual(rerun["skipped"], 4)
@@ -117,7 +129,13 @@ class BotEndToEndTestCase(unittest.TestCase):
                 self._login_in_test_only(page)
 
                 with patch("bot.bot.config.load_settings", return_value=self.test_settings):
-                    dry_result = run_bot(dry_run=True, page=page, db_path=self.test_db)
+                    dry_result = run_bot(
+                        dry_run=True,
+                        page=page,
+                        db_path=self.test_db,
+                        mode="auto",
+                        fast=True,
+                    )
                 self.assertEqual(dry_result["submitted"], 0)
                 self.assertEqual(dry_result["dry_run_ok"], 4)
                 self.assertEqual(dry_result["needs_review"], 1)
@@ -125,6 +143,75 @@ class BotEndToEndTestCase(unittest.TestCase):
                     len(portal_db.list_applications(db_path=self.test_portal_db)),
                     0,
                 )
+            finally:
+                context.close()
+                browser.close()
+
+    def test_page_mode_waits_for_headmaster_and_logs_edits(self):
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context()
+            page = context.new_page()
+            try:
+                self._login_in_test_only(page)
+
+                # Test helper plays the headmaster: waits for the bot banner,
+                # edits annual_income for student 108000001, and clicks Next/Submit.
+                page.add_init_script(
+                    """
+                    (() => {
+                        let clicked = false;
+                        const timer = setInterval(() => {
+                            if (clicked) return;
+                            const banner = document.getElementById('nmms_bot_banner');
+                            if (!banner || !banner.textContent.includes('click Next yourself')) return;
+
+                            const viewBtn = document.getElementById('view_sats_btn');
+                            if (viewBtn) {
+                                clicked = true;
+                                clearInterval(timer);
+                                viewBtn.click();
+                                return;
+                            }
+
+                            const submitBtn = document.getElementById('submit_application');
+                            if (submitBtn) {
+                                clicked = true;
+                                clearInterval(timer);
+                                const satsInput = document.getElementById('sats_sats_id');
+                                const incomeInput = document.getElementById('annual_income');
+                                if (satsInput && satsInput.value === '108000001' && incomeInput) {
+                                    incomeInput.value = '245000';
+                                }
+                                submitBtn.click();
+                            }
+                        }, 50);
+                    })();
+                    """
+                )
+
+                with patch("bot.bot.config.load_settings", return_value=self.test_settings):
+                    result = run_bot(
+                        dry_run=False,
+                        page=page,
+                        db_path=self.test_db,
+                        mode="page",
+                        fast=True,
+                    )
+
+                self.assertEqual(result["submitted"], 4)
+                self.assertEqual(result["needs_review"], 1)
+
+                app_1 = portal_db.get_application("108000001", db_path=self.test_portal_db)
+                self.assertEqual(app_1["form_data"]["annual_income"], "245000")
+
+                logs = db.list_run_logs(sats_id="108000001", db_path=self.test_db)
+                outcomes = [row["outcome"] for row in logs]
+                self.assertIn("WAITING_FOR_HEADMASTER", outcomes)
+                self.assertIn("HEADMASTER_EDITED", outcomes)
+                edit_rows = [r for r in logs if r["outcome"] == "HEADMASTER_EDITED"]
+                self.assertIn("annual_income", edit_rows[0]["detail"])
+                self.assertIn("245000", edit_rows[0]["detail"])
             finally:
                 context.close()
                 browser.close()

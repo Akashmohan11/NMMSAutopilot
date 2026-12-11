@@ -1,0 +1,151 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Dashboard — NMMS Autopilot{% endblock %}
+{% block content %}
+
+<section class="panel">
+  <h2>Current Bot Run</h2>
+  <div class="run-banner {% if current_run.waiting_for_headmaster %}waiting{% endif %}" id="current-run-banner">
+    <div>
+      <strong>State:</strong>
+      <span class="badge {% if current_run.state == 'running' %}badge-running{% else %}badge-idle{% endif %}" id="cr-state">
+        {{ current_run.state|upper }}
+      </span>
+    </div>
+    <div><strong>Run ID:</strong> <span id="cr-run-id">{{ current_run.run_id or '-' }}</span></div>
+    <div><strong>Current student:</strong> <span id="cr-student">{{ current_run.current_student or '-' }}</span></div>
+    <div><strong>Current page:</strong> <span id="cr-page">{{ current_run.current_page or '-' }}</span></div>
+    <div id="cr-waiting-wrap" {% if not current_run.waiting_for_headmaster %}style="display:none;"{% endif %}>
+      <span class="badge badge-waiting">waiting for headmaster</span>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Class Summary</h2>
+  <div class="cards-grid">
+    <div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-value" id="cnt-total">{{ counts.total_students }}</div></div>
+    <div class="stat-card"><div class="stat-label">Imported</div><div class="stat-value" id="cnt-IMPORTED">{{ counts.status.IMPORTED }}</div></div>
+    <div class="stat-card"><div class="stat-label">Checked</div><div class="stat-value" id="cnt-CHECKED">{{ counts.status.CHECKED }}</div></div>
+    <div class="stat-card"><div class="stat-label">Files Ready</div><div class="stat-value" id="cnt-FILES_READY">{{ counts.status.FILES_READY }}</div></div>
+    <div class="stat-card"><div class="stat-label">Ready</div><div class="stat-value" id="cnt-READY">{{ counts.status.READY }}</div></div>
+    <div class="stat-card"><div class="stat-label">Submitted</div><div class="stat-value" id="cnt-SUBMITTED">{{ counts.status.SUBMITTED }}</div></div>
+    <div class="stat-card"><div class="stat-label">Needs Review</div><div class="stat-value" id="cnt-NEEDS_REVIEW">{{ counts.status.NEEDS_REVIEW }}</div></div>
+  </div>
+
+  <div class="cards-grid">
+    <div class="stat-card"><div class="stat-label">Eligibility: Ready</div><div class="stat-value" id="elig-READY">{{ counts.eligibility.READY }}</div></div>
+    <div class="stat-card"><div class="stat-label">Eligibility: Missing</div><div class="stat-value" id="elig-DETAILS_MISSING">{{ counts.eligibility.DETAILS_MISSING }}</div></div>
+    <div class="stat-card"><div class="stat-label">Eligibility: Not Eligible</div><div class="stat-value" id="elig-NOT_ELIGIBLE">{{ counts.eligibility.NOT_ELIGIBLE }}</div></div>
+    <div class="stat-card"><div class="stat-label">Import Errors</div><div class="stat-value" id="cnt-import-errors">{{ counts.import_errors }}</div></div>
+  </div>
+</section>
+
+{% include "dashboard/_pipeline.html" %}
+
+<section class="panel">
+  <h2>Students ({{ students|length }})</h2>
+
+  <form method="get" action="{{ url_for('dashboard.dashboard_home') }}" class="filters">
+    <label for="status_filter">Status:</label>
+    <select id="status_filter" name="status">
+      <option value="">All</option>
+      {% for st in valid_statuses %}
+        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="eligibility_filter">Eligibility:</label>
+    <select id="eligibility_filter" name="eligibility">
+      <option value="">All</option>
+      {% for el in eligibility_options %}
+        <option value="{{ el }}" {% if eligibility_filter == el %}selected{% endif %}>{{ el }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn">Filter</button>
+    <a class="btn btn-secondary" href="{{ url_for('dashboard.dashboard_home') }}">Clear</a>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>SATS ID</th>
+        <th>Name</th>
+        <th>Eligibility Result</th>
+        <th>Reason</th>
+        <th>Photo OK</th>
+        <th>Signature OK</th>
+        <th>Status</th>
+        <th>Last Updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+        <tr>
+          <td><a href="{{ url_for('dashboard.student_detail', sats_id=s.sats_id) }}">{{ s.sats_id }}</a></td>
+          <td>{{ s.student_name or '-' }}</td>
+          <td>
+            {% if s.eligibility_result %}
+              <span class="badge badge-{{ s.eligibility_result }}">{{ s.eligibility_result }}</span>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>{{ s.eligibility_reason or '-' }}</td>
+          <td>{{ 'Yes' if s.photo_ok else 'No' }}</td>
+          <td>{{ 'Yes' if s.signature_ok else 'No' }}</td>
+          <td><span class="badge badge-{{ s.status }}">{{ s.status }}</span></td>
+          <td>{{ s.updated_at }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8">No students match the current filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<script>
+  function refreshSummary() {
+    fetch("{{ url_for('dashboard.api_summary') }}")
+      .then(function (resp) { return resp.ok ? resp.json() : null; })
+      .then(function (data) {
+        if (!data) return;
+        var c = data.counts;
+        document.getElementById("cnt-total").textContent = c.total_students;
+        document.getElementById("cnt-import-errors").textContent = c.import_errors;
+        Object.keys(c.status).forEach(function (k) {
+          var el = document.getElementById("cnt-" + k);
+          if (el) el.textContent = c.status[k];
+        });
+        Object.keys(c.eligibility).forEach(function (k) {
+          var el = document.getElementById("elig-" + k);
+          if (el) el.textContent = c.eligibility[k];
+        });
+
+        var cr = data.current_run;
+        var stateEl = document.getElementById("cr-state");
+        stateEl.textContent = (cr.state || "idle").toUpperCase();
+        stateEl.className = "badge " + (cr.state === "running" ? "badge-running" : "badge-idle");
+        document.getElementById("cr-run-id").textContent = cr.run_id || "-";
+        document.getElementById("cr-student").textContent = cr.current_student || "-";
+        document.getElementById("cr-page").textContent = cr.current_page || "-";
+
+        var banner = document.getElementById("current-run-banner");
+        var waitWrap = document.getElementById("cr-waiting-wrap");
+        if (cr.waiting_for_headmaster) {
+          banner.classList.add("waiting");
+          waitWrap.style.display = "inline-block";
+        } else {
+          banner.classList.remove("waiting");
+          waitWrap.style.display = "none";
+        }
+
+        if (data.last_results && data.last_results.bot) {
+          document.getElementById("bot-proc-status").textContent = data.last_results.bot;
+        }
+      })
+      .catch(function () {});
+  }
+  setInterval(refreshSummary, 2000);
+</script>
+{% endblock %}

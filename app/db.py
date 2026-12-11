@@ -318,6 +318,192 @@ def students_by_status(
     return grouped
 
 
+def list_import_errors(db_path: Path | None = None) -> list[dict]:
+    """Return all CSV import errors ordered by id."""
+    with _db_session(db_path) as conn:
+        rows = conn.execute(
+            "SELECT * FROM import_errors ORDER BY id ASC"
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def list_sms(
+    sats_id: str | None = None, db_path: Path | None = None
+) -> list[dict]:
+    """Return simulated SMS logs, optionally filtered by sats_id."""
+    with _db_session(db_path) as conn:
+        if sats_id is not None:
+            rows = conn.execute(
+                "SELECT * FROM sms_log WHERE sats_id = ? ORDER BY id DESC",
+                (str(sats_id),),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM sms_log ORDER BY id DESC"
+            ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def list_run_logs(
+    run_id: str | None = None,
+    sats_id: str | None = None,
+    db_path: Path | None = None,
+) -> list[dict]:
+    """Return run_log entries filtered optionally by run_id and/or sats_id."""
+    clauses = []
+    params: list[str] = []
+    if run_id is not None:
+        clauses.append("run_id = ?")
+        params.append(str(run_id))
+    if sats_id is not None:
+        clauses.append("sats_id = ?")
+        params.append(str(sats_id))
+
+    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    sql = f"SELECT * FROM run_log {where} ORDER BY id ASC"
+    with _db_session(db_path) as conn:
+        rows = conn.execute(sql, params).fetchall()
+    return [dict(row) for row in rows]
+
+
+def list_runs(db_path: Path | None = None) -> list[dict]:
+    """Summarize past and current bot runs from run_log, newest first."""
+    with _db_session(db_path) as conn:
+        rows = conn.execute(
+            "SELECT * FROM run_log ORDER BY id ASC"
+        ).fetchall()
+
+    runs_map: dict[str, dict] = {}
+    order: list[str] = []
+    for raw in rows:
+        row = dict(raw)
+        rid = row["run_id"]
+        if rid not in runs_map:
+            order.append(rid)
+            runs_map[rid] = {
+                "run_id": rid,
+                "started_at": row["created_at"],
+                "ended_at": None,
+                "state": "running",
+                "mode": "",
+                "submitted": 0,
+                "first_try_ok": 0,
+                "retry_ok": 0,
+                "needs_review": 0,
+                "skipped": 0,
+                "dry_run_ok": 0,
+                "headmaster_edited": 0,
+                "entries": 0,
+            }
+
+        summary = runs_map[rid]
+        summary["entries"] += 1
+        outcome = row["outcome"]
+        detail = row["detail"] or ""
+
+        if row["step"] == "run_start" and "mode=" in detail:
+            for part in detail.split(";"):
+                part = part.strip()
+                if part.startswith("mode="):
+                    summary["mode"] = part.split("=", 1)[1]
+        elif row["step"] == "run_end" or outcome == "DONE":
+            summary["state"] = "done"
+            summary["ended_at"] = row["created_at"]
+        elif outcome == "FIRST_TRY_OK":
+            summary["first_try_ok"] += 1
+            summary["submitted"] += 1
+        elif outcome == "RETRY_OK":
+            summary["retry_ok"] += 1
+            summary["submitted"] += 1
+        elif outcome == "NEEDS_REVIEW":
+            summary["needs_review"] += 1
+        elif outcome == "SKIPPED_ALREADY_SUBMITTED":
+            summary["skipped"] += 1
+        elif outcome == "DRY_RUN_OK":
+            summary["dry_run_ok"] += 1
+        elif outcome == "HEADMASTER_EDITED":
+            summary["headmaster_edited"] += 1
+
+    return [runs_map[rid] for rid in reversed(order)]
+
+
+def get_current_run_status(db_path: Path | None = None) -> dict:
+    """Return live progress for the latest run_id in run_log."""
+    idle = {
+        "state": "idle",
+        "run_id": None,
+        "current_student": None,
+        "current_page": None,
+        "waiting_for_headmaster": False,
+    }
+    with _db_session(db_path) as conn:
+        latest = conn.execute(
+            "SELECT run_id FROM run_log ORDER BY id DESC LIMIT 1"
+        ).fetchone()
+        if latest is None:
+            return idle
+        rid = latest["run_id"]
+        rows = conn.execute(
+            "SELECT * FROM run_log WHERE run_id = ? ORDER BY id DESC",
+            (rid,),
+        ).fetchall()
+
+    if not rows:
+        return idle
+
+    newest = dict(rows[0])
+    if newest["step"] == "run_end" or newest["outcome"] == "DONE":
+        idle["run_id"] = rid
+        return idle
+
+    current_student = newest["sats_id"]
+    current_page = None
+    for part in (newest["detail"] or "").split(";"):
+        part = part.strip()
+        if part.startswith("page="):
+            current_page = part.split("=", 1)[1]
+        elif part.startswith("student=") and not current_student:
+            current_student = part.split("=", 1)[1]
+
+    return {
+        "state": "running",
+        "run_id": rid,
+        "current_student": current_student,
+        "current_page": current_page,
+        "waiting_for_headmaster": newest["outcome"] == "WAITING_FOR_HEADMASTER",
+    }
+
+
+def get_summary_counts(db_path: Path | None = None) -> dict:
+    """Return counts by student status, eligibility_result, and import_errors."""
+    students = list_students(db_path=db_path)
+    status_counts = {st: 0 for st in VALID_STATUSES}
+    elig_counts = {
+        "READY": 0,
+        "DETAILS_MISSING": 0,
+        "NOT_ELIGIBLE": 0,
+    }
+
+    for student in students:
+        st = student["status"]
+        if st in status_counts:
+            status_counts[st] += 1
+        elig = student.get("eligibility_result")
+        if elig in elig_counts:
+            elig_counts[elig] += 1
+
+    with _db_session(db_path) as conn:
+        err_row = conn.execute("SELECT COUNT(*) AS cnt FROM import_errors").fetchone()
+        err_count = int(err_row["cnt"]) if err_row else 0
+
+    return {
+        "total_students": len(students),
+        "status": status_counts,
+        "eligibility": elig_counts,
+        "import_errors": err_count,
+    }
+
+
 if __name__ == "__main__":
     if len(sys.argv) >= 2 and sys.argv[1] == "init":
         db_file = init_db()

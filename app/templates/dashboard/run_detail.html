@@ -1,0 +1,41 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Run {{ run_id }} — NMMS Autopilot{% endblock %}
+{% block content %}
+
+<section class="panel">
+  <h2>Run Log: {{ run_id }}</h2>
+  <p><a href="{{ url_for('dashboard.runs_list') }}">&larr; Back to all runs</a></p>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>SATS ID</th>
+        <th>Step</th>
+        <th>Outcome</th>
+        <th>Seconds</th>
+        <th>Detail</th>
+        <th>Timestamp</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+        <tr>
+          <td>{{ log.id }}</td>
+          <td>
+            {% if log.sats_id %}
+              <a href="{{ url_for('dashboard.student_detail', sats_id=log.sats_id) }}">{{ log.sats_id }}</a>
+            {% else %}
+              -
+            {% endif %}
+          </td>
+          <td>{{ log.step }}</td>
+          <td>{{ log.outcome }}</td>
+          <td>{{ log.seconds }}</td>
+          <td>{{ log.detail }}</td>
+          <td>{{ log.created_at }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
