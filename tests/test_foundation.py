@@ -7,7 +7,6 @@ import tempfile
 import unittest
 
 from app import config, create_app, db
-from bot import bot
 from modules import eligibility, images, intake, sms
 from portal import create_portal_app
 
@@ -237,8 +236,6 @@ class FoundationTestCase(unittest.TestCase):
             images.process_all()
         with self.assertRaises(NotImplementedError):
             sms.generate_messages("SUBMITTED")
-        with self.assertRaises(NotImplementedError):
-            bot.run_bot()
 
 
 if __name__ == "__main__":

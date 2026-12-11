@@ -8,4 +8,6 @@ data/autopilot.db
 portal/portal.db
 data/processed/*
 !data/processed/.gitkeep
+data/bot_screenshots/*
+!data/bot_screenshots/.gitkeep
 .pytest_cache/

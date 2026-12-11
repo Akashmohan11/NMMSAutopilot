@@ -31,3 +31,23 @@ portal:
   udise_code: "29123456789"
   password: "29123456789@123"
   otp: "123456"
+
+# Demo defaults used by bot/field_map.py ONLY when the students table has no column for a portal field.
+bot_defaults:
+  school_type: "government"
+  studying_class: "8"
+  medium_of_instruction: "Kannada"
+  area_type: "Urban"
+  disability_status: "None"
+  father_education: "Not Specified"
+  mother_education: "Not Specified"
+  father_occupation: "Agriculture"
+  mother_occupation: "Homemaker"
+  family_members_count: "4"
+  brothers_count: "1"
+  sisters_count: "1"
+  student_birth_order: "1"
+  aadhaar_last4: "0000"
+  bank_account_no: "DEMO00001234"
+  bank_ifsc: "SBIN0000001"
+  postal_address: "Demo Ward, Malleshwaram, Bengaluru"

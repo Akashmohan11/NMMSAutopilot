@@ -87,7 +87,7 @@ SCHOOL_ENTRY_FIELDS = [
         "name": "school_type",
         "label": "School Management Type (Placeholder)",
         "input_type": "select",
-        "options": ["government", "aided", "local_body"],
+        "options": ["government", "aided", "local_body", "private"],
         "required": True,
         "default": "government",
         "is_placeholder": True,

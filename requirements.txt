@@ -1,6 +1,6 @@
 Flask>=3.0.0
 PyYAML>=6.0.1
-# Installed later when implementing image processing and browser automation:
+Pillow>=10.0.0
+playwright>=1.44.0
+# Installed later when implementing image processing:
 # opencv-python>=4.9.0
-# Pillow>=10.0.0
-# playwright>=1.44.0

@@ -77,7 +77,7 @@ Helper functions in `app/db.py`: `init_db`, `upsert_student`, `get_student`, `li
 - `modules/sms.py`: `generate_messages(stage) -> int`
   - Stages: `ELIGIBLE_NOT_APPLIED`, `DOCUMENT_MISSING`, `SUBMITTED`, `ADMIT_CARD_READY`, `EXAM_REMINDER`
   - Languages: `en`, `kn`
-- `bot/bot.py`: `run_bot(dry_run=False) -> dict` *(Never read or auto-fill the OTP; a human headmaster enters it.)*
+- `bot/bot.py`: `run_bot(dry_run=False, page=None, limit=None) -> dict` *(Never read, type, or auto-fill the password or OTP; a human headmaster logs in and enters the OTP when `page` is `None`.)*
 
 ---
 
