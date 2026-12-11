@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Submitted Applications — Mock Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Submitted Applications in Mock Portal (<code>portal.db</code>)</h2>
+  <p>Total submitted: <strong>{{ applications|length }}</strong></p>
+
+  {% if applications %}
+    <table>
+      <thead>
+        <tr>
+          <th>SATS ID</th>
+          <th>Student Name</th>
+          <th>Category</th>
+          <th>Income</th>
+          <th>Class 7 %</th>
+          <th>Submitted At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app_item in applications %}
+          <tr>
+            <td>{{ app_item.sats_id }}</td>
+            <td>{{ app_item.student_name }}</td>
+            <td>{{ app_item.sats_data.get('category', '') }}</td>
+            <td>{{ app_item.form_data.get('annual_income', '') }}</td>
+            <td>{{ app_item.form_data.get('class7_percent', '') }}</td>
+            <td>{{ app_item.submitted_at }}</td>
+            <td>
+              {% if session.get('authenticated') %}
+                <a href="{{ url_for('portal.print_application', sats_id=app_item.sats_id) }}">Print</a> |
+                <a href="{{ url_for('portal.edit_application', sats_id=app_item.sats_id) }}">Edit</a>
+              {% else %}
+                <span>Login to Print/Edit</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No applications have been submitted yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

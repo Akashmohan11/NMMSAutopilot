@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}NMMS School Login — Step 2{% endblock %}
+{% block content %}
+<div class="card">
+  <h2><span class="step-badge">STEP 2</span> NMMS School Login</h2>
+  <p>Enter your school U-DISE Code and Password (demo credentials are in <code>settings.yaml</code>).</p>
+
+  {% if error %}
+    <div class="error-box" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('portal.login') }}">
+    <div class="field-row">
+      <label for="udise_code">USER NAME (11-digit U-DISE CODE)</label>
+      <input type="text" id="udise_code" name="udise_code" required placeholder="e.g. 29123456789">
+    </div>
+    <div class="field-row">
+      <label for="password">Password (Default: 11 digit U-DISE Code@123)</label>
+      <input type="password" id="password" name="password" required>
+    </div>
+    <button type="submit" id="login_submit" class="btn">Submit</button>
+  </form>
+</div>
+{% endblock %}

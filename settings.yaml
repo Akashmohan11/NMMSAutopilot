@@ -1,0 +1,33 @@
+# NMMS Autopilot Configuration
+# All eligibility rules, image limits, and mock portal credentials live here.
+# Never hard-code these values in Python modules.
+
+eligibility:
+  max_income: 350000
+  min_class7_percent: 55
+  min_class7_percent_sc_st: 50
+  allowed_school_types:
+    - government
+    - aided
+    - local_body
+  excluded_school_types:
+    - kv
+    - jnv
+    - residential
+    - private
+  required_class: 8
+
+images:
+  format: JPEG
+  photo:
+    min_kb: 60
+    max_kb: 80
+  signature:
+    min_kb: 20
+    max_kb: 50
+
+portal:
+  base_url: "http://localhost:5001"
+  udise_code: "29123456789"
+  password: "29123456789@123"
+  otp: "123456"

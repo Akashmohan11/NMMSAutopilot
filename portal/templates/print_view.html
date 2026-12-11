@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Print Application — {{ record.sats_id }}{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <strong>Application Printout (Mock Portal Demo)</strong>
+    <div style="display: flex; gap: 0.5rem;">
+      <button type="button" class="btn" onclick="window.print()">Print Page</button>
+      <a class="btn btn-secondary" href="{{ url_for('portal.edit_application', sats_id=record.sats_id) }}">EDIT</a>
+    </div>
+  </div>
+
+  <h2>NMMS Application Summary — {{ record.sats_id }}</h2>
+  <p><strong>Submitted At:</strong> {{ record.submitted_at }} | <strong>Updated At:</strong> {{ record.updated_at }}</p>
+
+  <h3>School &amp; Student Info from SATS (Sl. No. 1 to 11)</h3>
+  <table>
+    <tbody>
+      {% for f in school_fields + student_fields %}
+        <tr>
+          <th style="width: 45%;">Sl. No. {{ f.sl_no }} — {{ f.label }}</th>
+          <td>{{ record.sats_data.get(f.name, '') }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>School Authority Entries (Sl. No. 12 to 31)</h3>
+  <table>
+    <tbody>
+      {% for f in entry_fields %}
+        <tr>
+          <th style="width: 45%;">Sl. No. {{ f.sl_no }} — {{ f.label }}</th>
+          <td>{{ record.form_data.get(f.name, '') }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h3>Uploads &amp; Declaration</h3>
+  <table>
+    <tbody>
+      <tr>
+        <th style="width: 45%;">Photo</th>
+        <td>{{ record.photo_filename }} ({{ (record.photo_size_bytes / 1024)|round(1) }} KB)</td>
+      </tr>
+      <tr>
+        <th>Signature</th>
+        <td>{{ record.signature_filename }} ({{ (record.signature_size_bytes / 1024)|round(1) }} KB)</td>
+      </tr>
+      <tr>
+        <th>HM / Principal Declaration</th>
+        <td>Accepted</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

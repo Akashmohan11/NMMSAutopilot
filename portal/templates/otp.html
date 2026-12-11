@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}OTP Verification — Steps 3 & 4{% endblock %}
+{% block content %}
+<div class="card">
+  <h2><span class="step-badge">STEP 3 &amp; 4</span> OTP Verification &amp; New Password Login</h2>
+  <p>School U-DISE Code: <strong>{{ udise_code }}</strong></p>
+
+  <div class="notice-box">
+    <strong>Human Verification Notice:</strong> A real person (Headmaster / Principal) must type the OTP
+    sent to the registered mobile number manually (for this demo, use the fixed demo OTP configured in
+    <code>settings.yaml</code>). An automated bot must <strong>NEVER</strong> read or auto-fill this OTP.
+  </div>
+
+  {% if error %}
+    <div class="error-box" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('portal.otp') }}">
+    <div class="field-row">
+      <label for="otp">Enter OTP</label>
+      <input type="text" id="otp" name="otp" required autocomplete="off" placeholder="Enter 6-digit OTP manually">
+    </div>
+    <button type="submit" id="otp_submit" class="btn">Verify OTP &amp; Continue</button>
+  </form>
+</div>
+{% endblock %}

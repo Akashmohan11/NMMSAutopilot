@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Mock KSEAB NMMS Portal (Demo){% endblock %}</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
+    .demo-warning { background: #fef3c7; color: #92400e; text-align: center; padding: 0.45rem 1rem; font-weight: 700; font-size: 0.85rem; border-bottom: 2px solid #f59e0b; }
+    .portal-header { background: #0f294a; color: #ffffff; padding: 1rem 2rem; }
+    .portal-header h1 { margin: 0; font-size: 1.25rem; }
+    .portal-header p { margin: 0.25rem 0 0 0; font-size: 0.85rem; color: #cbd5e1; }
+    .nav { background: #1e3a5f; padding: 0.5rem 2rem; display: flex; gap: 1.25rem; flex-wrap: wrap; }
+    .nav a { color: #ffffff; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .nav a:hover { text-decoration: underline; }
+    .container { max-width: 920px; margin: 1.5rem auto; padding: 0 1rem; }
+    .card { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 1.5rem; margin-bottom: 1.25rem; }
+    .error-box { background: #fee2e2; border: 1px solid #dc2626; color: #991b1b; padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+    .notice-box { background: #eff6ff; border: 1px solid #3b82f6; color: #1e40af; padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+    .success-box { background: #dcfce7; border: 1px solid #16a34a; color: #166534; padding: 0.85rem 1rem; border-radius: 4px; margin-bottom: 1rem; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+    th, td { border: 1px solid #cbd5e1; padding: 0.5rem 0.65rem; text-align: left; font-size: 0.9rem; }
+    th { background: #f1f5f9; }
+    label { font-weight: 600; display: block; margin-bottom: 0.25rem; font-size: 0.9rem; }
+    input[type="text"], input[type="password"], input[type="number"], input[type="tel"], select {
+      width: 100%; box-sizing: border-box; padding: 0.45rem 0.6rem; border: 1px solid #94a3b8; border-radius: 3px; font-size: 0.92rem;
+    }
+    input[readonly] { background: #e2e8f0; color: #334155; }
+    .btn { background: #0f294a; color: #ffffff; border: none; padding: 0.55rem 1.2rem; border-radius: 3px; cursor: pointer; font-size: 0.95rem; font-weight: 600; text-decoration: none; display: inline-block; }
+    .btn:hover { background: #1e3a5f; }
+    .btn-secondary { background: #475569; }
+    .field-row { margin-bottom: 0.9rem; }
+    .step-badge { display: inline-block; background: #ea580c; color: #fff; padding: 0.15rem 0.5rem; border-radius: 3px; font-size: 0.78rem; font-weight: 700; margin-right: 0.4rem; }
+    @media print {
+      .nav, .no-print { display: none !important; }
+      body { background: #ffffff; }
+      .card { border: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-warning">
+    MOCK PORTAL FOR DEMONSTRATION ONLY — SYNTHETIC DATA ONLY — NOT THE REAL KSEAB PORTAL
+  </div>
+  <header class="portal-header">
+    <h1>Mock State Examination Portal — NMMS Application Demo</h1>
+    <p>Academic Prototype Simulation (Port 5001)</p>
+  </header>
+  <nav class="nav">
+    <a href="{{ url_for('portal.index') }}">Home</a>
+    {% if session.get('authenticated') %}
+      <a href="{{ url_for('portal.dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('portal.sats_lookup') }}">NMMS Application Form</a>
+    {% else %}
+      <a href="{{ url_for('portal.login') }}">NMMS Login</a>
+    {% endif %}
+    <a href="{{ url_for('portal.list_applications') }}">Submitted Applications</a>
+    <a href="{{ url_for('portal.reset_portal') }}">Reset Portal DB</a>
+    {% if session.get('authenticated') %}
+      <a href="{{ url_for('portal.logout') }}">Logout</a>
+    {% endif %}
+  </nav>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

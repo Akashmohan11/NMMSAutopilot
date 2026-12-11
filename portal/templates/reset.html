@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Portal Reset — Mock Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="success-box">Mock portal database (portal.db) has been cleared.</div>
+  <p><a class="btn" href="{{ url_for('portal.index') }}">Return to Portal Home</a></p>
+</div>
+{% endblock %}

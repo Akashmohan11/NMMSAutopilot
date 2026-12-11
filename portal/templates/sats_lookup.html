@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Enter SATS ID — Step 5{% endblock %}
+{% block content %}
+<div class="card">
+  <h2><span class="step-badge">STEP 5</span> Enter Student SATS ID</h2>
+  <p>Enter the Class 8 student's SATS ID and click <strong>VIEW</strong> to auto-fetch fields 1 to 11 from <code>sats_master.csv</code>.</p>
+
+  {% if error %}
+    <div class="error-box" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('portal.sats_lookup') }}">
+    <div class="field-row">
+      <label for="sats_id">SATS ID</label>
+      <input type="text" id="sats_id" name="sats_id" value="{{ sats_id or '' }}" required placeholder="e.g. 108000001">
+    </div>
+    <button type="submit" id="view_sats_btn" class="btn">VIEW</button>
+  </form>
+</div>
+{% endblock %}

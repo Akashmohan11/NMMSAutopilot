@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}NMMS Application Form — Steps 6 to 10{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>
+    {% if mode == 'edit' %}
+      NMMS Edit Application Form — {{ sats.sats_id }}
+    {% else %}
+      NMMS Application Form — {{ sats.sats_id }}
+    {% endif %}
+  </h2>
+
+  {% if errors %}
+    <div class="error-box" role="alert">
+      <strong>Please fix the following errors:</strong>
+      <ul>
+        {% for err in errors %}
+          <li>{{ err }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data">
+    <h3><span class="step-badge">STEP 6</span> School Related Information (Auto-fetched from SATS — Sl. No. 1 to 5, Read-Only)</h3>
+    {% for f in school_fields %}
+      <div class="field-row">
+        <label for="sats_{{ f.name }}">Sl. No. {{ f.sl_no }}: {{ f.label }}</label>
+        <input type="text" id="sats_{{ f.name }}" name="{{ f.name }}" value="{{ sats.get(f.name, '') }}" readonly>
+      </div>
+    {% endfor %}
+
+    <h3><span class="step-badge">STEP 6</span> Student Related Information (Auto-fetched from SATS — Sl. No. 6 to 11, Read-Only)</h3>
+    {% for f in student_fields %}
+      <div class="field-row">
+        <label for="sats_{{ f.name }}">Sl. No. {{ f.sl_no }}: {{ f.label }}</label>
+        <input type="text" id="sats_{{ f.name }}" name="{{ f.name }}" value="{{ sats.get(f.name, '') }}" readonly>
+      </div>
+    {% endfor %}
+
+    <h3><span class="step-badge">STEP 7</span> Student Information Entered by School Authority (Sl. No. 12 to 31)</h3>
+    {% for f in entry_fields %}
+      <div class="field-row">
+        <label for="{{ f.name }}">
+          Sl. No. {{ f.sl_no }}: {{ f.label }}{% if f.required %} *{% endif %}
+        </label>
+        {% if f.input_type == 'select' %}
+          <select id="{{ f.name }}" name="{{ f.name }}" {% if f.required %}required{% endif %}>
+            {% for opt in f.options %}
+              <option value="{{ opt }}" {% if form_values.get(f.name, f.default) == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <input
+            type="{{ f.input_type }}"
+            id="{{ f.name }}"
+            name="{{ f.name }}"
+            value="{{ form_values.get(f.name, f.default) }}"
+            {% if f.step %}step="{{ f.step }}"{% endif %}
+            {% if f.required %}required{% endif %}
+          >
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    <h3><span class="step-badge">STEP 8</span> Upload Student Photo</h3>
+    <div class="field-row">
+      <label for="photo">
+        Student Photo ({{ img_cfg.format }}, {{ img_cfg.photo.min_kb }}–{{ img_cfg.photo.max_kb }} KB)
+        {% if mode == 'edit' and existing %}
+          — Current: {{ existing.photo_filename }} ({{ (existing.photo_size_bytes / 1024)|round(1) }} KB)
+        {% endif %}
+      </label>
+      <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,image/jpeg" {% if mode != 'edit' %}required{% endif %}>
+    </div>
+
+    <h3><span class="step-badge">STEP 9</span> Upload Student Signature</h3>
+    <div class="field-row">
+      <label for="signature">
+        Student Signature ({{ img_cfg.format }}, {{ img_cfg.signature.min_kb }}–{{ img_cfg.signature.max_kb }} KB)
+        {% if mode == 'edit' and existing %}
+          — Current: {{ existing.signature_filename }} ({{ (existing.signature_size_bytes / 1024)|round(1) }} KB)
+        {% endif %}
+      </label>
+      <input type="file" id="signature" name="signature" accept=".jpg,.jpeg,image/jpeg" {% if mode != 'edit' %}required{% endif %}>
+    </div>
+
+    <h3><span class="step-badge">STEP 10</span> Headmaster / Principal Declaration</h3>
+    <div class="field-row">
+      <label style="font-weight: normal; display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" id="declaration" name="declaration" value="1" {% if mode == 'edit' %}checked{% endif %} required>
+        I hereby declare that the details entered above are verified against school and SATS records (HM / Principal Declaration).
+      </label>
+    </div>
+
+    {% if mode == 'edit' %}
+      <button type="submit" id="save_edit" class="btn">SAVE</button>
+    {% else %}
+      <button type="submit" id="submit_application" class="btn">Submit</button>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}

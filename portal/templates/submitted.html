@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Application Saved — Mock Portal{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="success-box" id="submission_status">{{ action_message }}</div>
+  <p><strong>SATS ID:</strong> {{ sats_id }}</p>
+  <p><strong>Student Name:</strong> {{ student_name }}</p>
+  <p>Verify the printed information. If any corrections are needed, use the <strong>EDIT</strong> option and save again.</p>
+  <p style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+    <a id="print_link" class="btn" href="{{ url_for('portal.print_application', sats_id=sats_id) }}">Print (Take Printout)</a>
+    <a id="edit_link" class="btn btn-secondary" href="{{ url_for('portal.edit_application', sats_id=sats_id) }}">EDIT (NMMS Edit Application Form)</a>
+    <a class="btn btn-secondary" href="{{ url_for('portal.sats_lookup') }}">Apply Another Student</a>
+    <a class="btn btn-secondary" href="{{ url_for('portal.list_applications') }}">Submitted Applications</a>
+  </p>
+</div>
+{% endblock %}

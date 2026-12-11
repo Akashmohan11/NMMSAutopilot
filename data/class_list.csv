@@ -1,0 +1,6 @@
+sats_id,student_name,gender,dob,category,parent_name,mobile,annual_income,class7_percent,school_type,photo_file,signature_file
+108000001,Ananya Kulkarni,Female,2012-05-14,GEN,Ramesh Kulkarni,9000000001,240000,72.5,government,108000001.jpg,108000001_sig.jpg
+108000002,Darshan Gowda,Male,2012-08-21,OBC,Suresh Gowda,9000000002,310000,61.0,aided,108000002.jpg,108000002_sig.jpg
+108000003,Kavya Naik,Female,2012-02-10,SC,Manjunath Naik,9000000003,180000,52.0,local_body,108000003.jpg,108000003_sig.jpg
+108000004,Mohammed Irfan,Male,2012-11-03,OBC,Abdul Rahim,9000000004,420000,68.0,government,108000004.jpg,108000004_sig.jpg
+108000005,Spoorthi Patil,Female,2012-07-19,ST,Basavaraj Patil,9000000005,150000,58.5,private,108000005.jpg,108000005_sig.jpg

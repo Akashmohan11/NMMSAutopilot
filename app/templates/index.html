@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NMMS Autopilot — Headmaster Console (Demo)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="banner">
+    <h1>NMMS Autopilot (Prototype Demo)</h1>
+    <p>Class 8 NMMS Scholarship Application Assistant — Synthetic Data Only</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Foundation Ready</h2>
+      <p>
+        This is the main NMMS Autopilot control console running on port 5000.
+        Domain modules (intake, eligibility, image processing, SMS, and Playwright bot)
+        will be connected here in the next phase.
+      </p>
+      <ul class="links">
+        <li><a href="{{ url_for('main.health') }}">Health Check (<code>/health</code>)</a></li>
+        <li><a href="{{ portal_url }}" target="_blank" rel="noopener">Open Mock KSEAB Portal (Port 5001)</a></li>
+        <li><a href="{{ portal_url }}/applications" target="_blank" rel="noopener">View Mock Portal Submitted Applications</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

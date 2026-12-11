@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}School Dashboard — Step 4{% endblock %}
+{% block content %}
+<div class="card">
+  <h2><span class="step-badge">STEP 4</span> Authenticated School Dashboard</h2>
+  <p>Logged in as School U-DISE Code: <strong>{{ udise_code }}</strong></p>
+  <p>
+    <a id="open_nmms_form" class="btn" href="{{ url_for('portal.sats_lookup') }}">Click on NMMS Application Form</a>
+    <a class="btn btn-secondary" href="{{ url_for('portal.list_applications') }}">View Submitted Applications</a>
+  </p>
+</div>
+{% endblock %}
